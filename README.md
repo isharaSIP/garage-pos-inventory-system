@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Garage POS & Inventory Management System
 
-## Getting Started
+A simple web-based Point of Sale (POS) and Spare Parts Inventory Management System designed for vehicle garages. This system helps garage staff manage spare parts inventory, track stock levels, process sales transactions, generate invoices, and monitor business operations through an easy-to-use interface. The application is built using a modern full-stack architecture with React.js, Next.js, and MongoDB.
 
-First, run the development server:
+## Features
+
+* Dashboard with sales and inventory overview
+* Spare parts inventory management
+* Add, update, delete, and search spare parts
+* Stock quantity tracking and low-stock alerts
+* Supplier management
+* Stock-in and stock adjustment management
+* POS (Point of Sale) system
+* Sales invoice generation
+* Sales history tracking
+* Daily and monthly sales reports
+* Inventory and low-stock reports
+* User authentication and authorization
+* Responsive and user-friendly interface
+
+## Frontend Technologies
+
+* React.js
+* Next.js
+* Tailwind CSS
+* Axios
+* React Icons
+
+## Backend Technologies
+
+* Next.js API Routes
+* Node.js
+* MongoDB
+* Mongoose
+* JWT Authentication
+
+## Database
+
+* MongoDB Atlas
+
+## Installation
 
 ```bash
+git clone <repository-url>
+cd garage-pos-inventory-system
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser to view the application.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Future Enhancements
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+* Barcode scanning
+* QR code-based product lookup
+* Receipt printer integration
+* Advanced sales analytics
+* Smart stock reorder recommendations
 
-## Learn More
+## Author
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Developed as a full-stack web application using React.js, Next.js, and MongoDB.
