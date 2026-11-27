@@ -50,6 +50,10 @@ export async function PUT(request, { params }) {
 
     const body = await request.json();
 
+    if (body.costPrice != null && body.sellingPrice != null) {
+      body.profitPrice = Number((Number(body.sellingPrice) - Number(body.costPrice)).toFixed(2));
+    }
+
     const updatedPart = await SparePart.findByIdAndUpdate(id, body, {
       new: true,
       runValidators: true,

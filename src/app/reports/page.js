@@ -62,8 +62,8 @@ export default function ReportsPage() {
 
   // Reports data states
   const [bestSellers, setBestSellers] = useState([]);
-  const [monthlySales, setMonthlySales] = useState({ dailySales: [], totalAmount: 0, totalCount: 0 });
-  const [stockStatus, setStockStatus] = useState({ categories: [], totalInventoryValue: 0, totalParts: 0, totalStock: 0 });
+  const [monthlySales, setMonthlySales] = useState({ dailySales: [], totalAmount: 0, totalCount: 0, totalProfit: 0 });
+  const [stockStatus, setStockStatus] = useState({ categories: [], totalInventoryValue: 0, totalInventoryProfit: 0, totalParts: 0, totalStock: 0 });
   
   const [loadingSales, setLoadingSales] = useState(true);
   const [loadingBest, setLoadingBest] = useState(true);
@@ -180,6 +180,18 @@ export default function ReportsPage() {
           color="var(--success)"
         />
         <SummaryCard
+          title="Total Profit"
+          value={loadingSales ? '...' : formatCurrency(monthlySales.totalProfit)}
+          icon={TbCoins}
+          color="#10b981"
+          trend={monthlySales.totalAmount > 0 ? 'up' : undefined}
+          trendValue={
+            monthlySales.totalAmount > 0
+              ? `${Math.round(((monthlySales.totalProfit || 0) / monthlySales.totalAmount) * 100)}% Margin`
+              : undefined
+          }
+        />
+        <SummaryCard
           title="Period Invoices Count"
           value={loadingSales ? '...' : monthlySales.totalCount}
           icon={FiTrendingUp}
@@ -264,6 +276,10 @@ export default function ReportsPage() {
                         <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.4} />
                         <stop offset="95%" stopColor="var(--accent)" stopOpacity={0} />
                       </linearGradient>
+                      <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
                     <XAxis
@@ -279,15 +295,29 @@ export default function ReportsPage() {
                         border: '1px solid var(--border)',
                         color: 'var(--text-primary)',
                       }}
-                      formatter={(value) => [`LKR ${value}`, 'Revenue']}
+                      formatter={(value, name) => [
+                        `LKR ${Number(value).toLocaleString()}`,
+                        name === 'totalAmount' ? 'Revenue' : name === 'totalProfit' ? 'Profit' : name,
+                      ]}
                     />
+                    <Legend />
                     <Area
                       type="monotone"
                       dataKey="totalAmount"
+                      name="Revenue"
                       stroke="var(--accent)"
                       strokeWidth={2}
                       fillOpacity={1}
                       fill="url(#colorRevenue)"
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="totalProfit"
+                      name="Profit"
+                      stroke="#10b981"
+                      strokeWidth={2}
+                      fillOpacity={1}
+                      fill="url(#colorProfit)"
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -413,6 +443,10 @@ export default function ReportsPage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                         <span>Total Items: <strong>{cat.totalStock}</strong></span>
                         <span>Worth: <strong style={{ color: 'var(--success)' }}>{formatCurrency(cat.categoryInventoryValue)}</strong></span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                        <span>Est. Profit:</span>
+                        <strong style={{ color: '#10b981' }}>{formatCurrency(cat.categoryInventoryProfit)}</strong>
                       </div>
                     </div>
                   ))}

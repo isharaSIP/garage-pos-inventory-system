@@ -40,11 +40,57 @@ export async function GET(request) {
         },
       },
       {
+        $unwind: {
+          path: '$items',
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $lookup: {
+          from: 'spareparts',
+          localField: 'items.partId',
+          foreignField: '_id',
+          as: 'partDetails',
+        },
+      },
+      {
+        $unwind: {
+          path: '$partDetails',
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $addFields: {
+          itemCostTotal: {
+            $multiply: [
+              { $ifNull: ['$items.quantity', 0] },
+              { $ifNull: ['$partDetails.costPrice', 0] },
+            ],
+          },
+        },
+      },
+      {
         $group: {
-          _id: {
+          _id: '$_id',
+          createdAt: { $first: '$createdAt' },
+          totalAmount: { $first: '$totalAmount' },
+          totalCost: { $sum: '$itemCostTotal' },
+        },
+      },
+      {
+        $addFields: {
+          profit: { $subtract: ['$totalAmount', '$totalCost'] },
+          date: {
             $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Colombo' },
           },
+        },
+      },
+      {
+        $group: {
+          _id: '$date',
           totalAmount: { $sum: '$totalAmount' },
+          totalCost: { $sum: '$totalCost' },
+          totalProfit: { $sum: '$profit' },
           count: { $sum: 1 },
         },
       },
@@ -56,6 +102,8 @@ export async function GET(request) {
           _id: 0,
           date: '$_id',
           totalAmount: 1,
+          totalCost: 1,
+          totalProfit: 1,
           count: 1,
         },
       },
@@ -63,6 +111,8 @@ export async function GET(request) {
 
     // Calculate totals
     const totalAmount = dailySales.reduce((sum, day) => sum + day.totalAmount, 0);
+    const totalCost = dailySales.reduce((sum, day) => sum + day.totalCost, 0);
+    const totalProfit = dailySales.reduce((sum, day) => sum + day.totalProfit, 0);
     const totalCount = dailySales.reduce((sum, day) => sum + day.count, 0);
 
     return NextResponse.json(
@@ -71,6 +121,8 @@ export async function GET(request) {
         month,
         dailySales,
         totalAmount,
+        totalCost,
+        totalProfit,
         totalCount,
       },
       { status: 200 }

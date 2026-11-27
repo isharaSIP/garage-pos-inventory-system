@@ -308,7 +308,7 @@ export default function POSPage() {
             }}
           >
             <div style={{ textAlign: 'center', fontWeight: 'bold', borderBottom: '1px dashed var(--border)', paddingBottom: '10px', marginBottom: '10px' }}>
-              GARAGE POS INVOICE
+              Eranga Motors - INVOICE
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
               <span>Invoice:</span>

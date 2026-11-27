@@ -92,6 +92,10 @@ export async function POST(request) {
       );
     }
 
+    if (body.costPrice != null && body.sellingPrice != null) {
+      body.profitPrice = Number((Number(body.sellingPrice) - Number(body.costPrice)).toFixed(2));
+    }
+
     const part = await SparePart.create(body);
 
     return NextResponse.json(

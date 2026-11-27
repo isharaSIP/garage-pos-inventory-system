@@ -43,6 +43,10 @@ const sparePartSchema = new mongoose.Schema(
       required: [true, 'Selling price is required'],
       min: [0, 'Selling price cannot be negative'],
     },
+    profitPrice: {
+      type: Number,
+      default: 0,
+    },
     stockQuantity: {
       type: Number,
       required: true,
@@ -75,6 +79,13 @@ const sparePartSchema = new mongoose.Schema(
  */
 sparePartSchema.virtual('isLowStock').get(function () {
   return this.stockQuantity <= this.reorderLevel;
+});
+
+/**
+ * Virtual field: returns profit (sellingPrice - costPrice)
+ */
+sparePartSchema.virtual('profit').get(function () {
+  return Number(((this.sellingPrice || 0) - (this.costPrice || 0)).toFixed(2));
 });
 
 const SparePart =

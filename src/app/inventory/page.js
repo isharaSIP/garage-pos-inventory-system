@@ -46,8 +46,9 @@ export default function InventoryPage() {
     category: '',
     compatibleVehicle: '',
     brand: '',
-    costPrice: 0,
-    sellingPrice: 0,
+    costPrice: '',
+    sellingPrice: '',
+    profitPrice: '',
     stockQuantity: 0,
     reorderLevel: 5,
     supplierName: '',
@@ -123,8 +124,9 @@ export default function InventoryPage() {
       category: '',
       compatibleVehicle: '',
       brand: '',
-      costPrice: 0,
-      sellingPrice: 0,
+      costPrice: '',
+      sellingPrice: '',
+      profitPrice: '',
       stockQuantity: 0,
       reorderLevel: 5,
       supplierName: '',
@@ -137,14 +139,22 @@ export default function InventoryPage() {
   // Open Edit Modal
   const handleEditOpen = (part) => {
     setCurrentPart(part);
+    const cost = part.costPrice ?? 0;
+    const selling = part.sellingPrice ?? 0;
+    const profit =
+      part.profitPrice !== undefined && part.profitPrice !== null
+        ? part.profitPrice
+        : Math.round((selling - cost) * 100) / 100;
+
     setFormData({
       partNumber: part.partNumber || '',
       name: part.name || '',
       category: part.category || '',
       compatibleVehicle: part.compatibleVehicle || '',
       brand: part.brand || '',
-      costPrice: part.costPrice || 0,
-      sellingPrice: part.sellingPrice || 0,
+      costPrice: cost,
+      sellingPrice: selling,
+      profitPrice: profit,
       stockQuantity: part.stockQuantity || 0,
       reorderLevel: part.reorderLevel ?? 5,
       supplierName: part.supplierName || '',
@@ -152,6 +162,68 @@ export default function InventoryPage() {
     });
     setFormError('');
     setModalOpen(true);
+  };
+
+  // Handlers for auto-calculating profit and selling prices
+  const handleCostChange = (e) => {
+    const rawCost = e.target.value;
+    setFormData((prev) => {
+      if (rawCost === '') {
+        return { ...prev, costPrice: '', profitPrice: '' };
+      }
+      const numCost = parseFloat(rawCost) || 0;
+      let newProfit = prev.profitPrice;
+      let newSelling = prev.sellingPrice;
+
+      if (prev.sellingPrice !== '' && !isNaN(parseFloat(prev.sellingPrice))) {
+        newProfit = Math.round((parseFloat(prev.sellingPrice) - numCost) * 100) / 100;
+      } else if (prev.profitPrice !== '' && !isNaN(parseFloat(prev.profitPrice))) {
+        newSelling = Math.round((numCost + parseFloat(prev.profitPrice)) * 100) / 100;
+      }
+
+      return {
+        ...prev,
+        costPrice: rawCost,
+        sellingPrice: newSelling,
+        profitPrice: newProfit,
+      };
+    });
+  };
+
+  const handleSellingChange = (e) => {
+    const rawSelling = e.target.value;
+    setFormData((prev) => {
+      if (rawSelling === '') {
+        return { ...prev, sellingPrice: '', profitPrice: '' };
+      }
+      const numSelling = parseFloat(rawSelling) || 0;
+      const numCost = prev.costPrice === '' ? 0 : parseFloat(prev.costPrice) || 0;
+      const newProfit = Math.round((numSelling - numCost) * 100) / 100;
+
+      return {
+        ...prev,
+        sellingPrice: rawSelling,
+        profitPrice: newProfit,
+      };
+    });
+  };
+
+  const handleProfitChange = (e) => {
+    const rawProfit = e.target.value;
+    setFormData((prev) => {
+      if (rawProfit === '') {
+        return { ...prev, profitPrice: '' };
+      }
+      const numProfit = parseFloat(rawProfit) || 0;
+      const numCost = prev.costPrice === '' ? 0 : parseFloat(prev.costPrice) || 0;
+      const newSelling = Math.round((numCost + numProfit) * 100) / 100;
+
+      return {
+        ...prev,
+        profitPrice: rawProfit,
+        sellingPrice: newSelling,
+      };
+    });
   };
 
   // Delete part
@@ -184,11 +256,24 @@ export default function InventoryPage() {
     const url = isEdit ? `/api/parts/${currentPart._id}` : '/api/parts';
     const method = isEdit ? 'PUT' : 'POST';
 
+    const cost = parseFloat(formData.costPrice) || 0;
+    const selling = parseFloat(formData.sellingPrice) || 0;
+    const profit = Math.round((selling - cost) * 100) / 100;
+
+    const payload = {
+      ...formData,
+      costPrice: cost,
+      sellingPrice: selling,
+      profitPrice: profit,
+      stockQuantity: parseInt(formData.stockQuantity) || 0,
+      reorderLevel: parseInt(formData.reorderLevel) || 0,
+    };
+
     try {
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -243,6 +328,30 @@ export default function InventoryPage() {
       label: 'Selling Price',
       render: (val) => formatCurrency(val),
     },
+    ...(isAdmin
+      ? [
+          {
+            key: 'profitPrice',
+            label: 'Profit Price',
+            render: (val, row) => {
+              const profit =
+                val !== undefined && val !== null && !isNaN(val) && val !== ''
+                  ? Number(val)
+                  : (Number(row.sellingPrice) || 0) - (Number(row.costPrice) || 0);
+              return (
+                <span
+                  style={{
+                    fontWeight: 600,
+                    color: profit >= 0 ? 'var(--success)' : 'var(--danger)',
+                  }}
+                >
+                  {formatCurrency(profit)}
+                </span>
+              );
+            },
+          },
+        ]
+      : []),
     { key: 'supplierName', label: 'Supplier' },
   ];
 
@@ -441,7 +550,7 @@ export default function InventoryPage() {
               min="0"
               step="0.01"
               value={formData.costPrice}
-              onChange={(e) => setFormData({ ...formData, costPrice: parseFloat(e.target.value) || 0 })}
+              onChange={handleCostChange}
               required
             />
             <Input
@@ -451,9 +560,29 @@ export default function InventoryPage() {
               min="0"
               step="0.01"
               value={formData.sellingPrice}
-              onChange={(e) => setFormData({ ...formData, sellingPrice: parseFloat(e.target.value) || 0 })}
+              onChange={handleSellingChange}
               required
             />
+            <Input
+              label="Profit Price (LKR)"
+              name="profitPrice"
+              type="number"
+              step="0.01"
+              value={formData.profitPrice}
+              onChange={handleProfitChange}
+              placeholder="Auto-calculated"
+            />
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: !currentPart ? '1fr 1fr' : '1fr',
+              gap: '16px',
+              marginBottom: '16px',
+              maxWidth: !currentPart ? '100%' : '50%',
+            }}
+          >
             <Input
               label="Reorder Alert Level"
               name="reorderLevel"
@@ -463,11 +592,7 @@ export default function InventoryPage() {
               onChange={(e) => setFormData({ ...formData, reorderLevel: parseInt(e.target.value) || 0 })}
               required
             />
-          </div>
-
-          {/* Only allow setting stock direct during creation, adjustments should go through stock management */}
-          {!currentPart && (
-            <div style={{ marginBottom: '16px', maxWidth: '33%' }}>
+            {!currentPart && (
               <Input
                 label="Initial Stock Quantity"
                 name="stockQuantity"
@@ -477,8 +602,8 @@ export default function InventoryPage() {
                 onChange={(e) => setFormData({ ...formData, stockQuantity: parseInt(e.target.value) || 0 })}
                 required
               />
-            </div>
-          )}
+            )}
+          </div>
 
           <div style={{ marginBottom: '24px' }}>
             <label

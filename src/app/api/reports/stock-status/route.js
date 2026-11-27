@@ -35,12 +35,26 @@ export async function GET(request) {
               costPrice: '$costPrice',
               sellingPrice: '$sellingPrice',
               inventoryValue: { $multiply: ['$stockQuantity', '$costPrice'] },
+              inventoryProfit: {
+                $multiply: [
+                  '$stockQuantity',
+                  { $subtract: ['$sellingPrice', '$costPrice'] },
+                ],
+              },
             },
           },
           totalParts: { $sum: 1 },
           totalStock: { $sum: '$stockQuantity' },
           categoryInventoryValue: {
             $sum: { $multiply: ['$stockQuantity', '$costPrice'] },
+          },
+          categoryInventoryProfit: {
+            $sum: {
+              $multiply: [
+                '$stockQuantity',
+                { $subtract: ['$sellingPrice', '$costPrice'] },
+              ],
+            },
           },
         },
       },
@@ -55,6 +69,7 @@ export async function GET(request) {
           totalParts: 1,
           totalStock: 1,
           categoryInventoryValue: 1,
+          categoryInventoryProfit: 1,
         },
       },
     ]);
@@ -62,6 +77,10 @@ export async function GET(request) {
     // Calculate overall totals
     const totalInventoryValue = stockStatus.reduce(
       (sum, cat) => sum + cat.categoryInventoryValue,
+      0
+    );
+    const totalInventoryProfit = stockStatus.reduce(
+      (sum, cat) => sum + (cat.categoryInventoryProfit || 0),
       0
     );
     const totalParts = stockStatus.reduce(
@@ -77,6 +96,7 @@ export async function GET(request) {
       {
         categories: stockStatus,
         totalInventoryValue,
+        totalInventoryProfit,
         totalParts,
         totalStock,
       },
